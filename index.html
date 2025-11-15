@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>JSON to TOON Converter</title>
+<style>
+    body {
+        background: #111;
+        color: #fff;
+        font-family: Arial, sans-serif;
+        padding: 30px;
+    }
+    h2 { margin-bottom: 10px; }
+
+    .container {
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+    }
+
+    textarea {
+        width: 100%;
+        min-height: 200px;
+        background: #222;
+        color: #0f0;
+        padding: 15px;
+        border: 1px solid #444;
+        border-radius: 8px;
+        font-size: 14px;
+    }
+
+    button {
+        margin-top: 15px;
+        padding: 10px 20px;
+        background: #6a5acd;
+        border: none;
+        border-radius: 8px;
+        color: #fff;
+        font-size: 16px;
+        cursor: pointer;
+    }
+    button:hover {
+        background: #7b6df0;
+    }
+
+    .output {
+        margin-top: 20px;
+        white-space: pre-wrap;
+        background: #1a1a1a;
+        padding: 20px;
+        border-radius: 8px;
+        border: 1px solid #333;
+    }
+</style>
+</head>
+<body>
+
+<h2>JSON → TOON Converter</h2>
+
+<div class="container">
+
+    <div style="flex: 1; min-width: 350px;">
+        <h3>Input JSON</h3>
+        <textarea id="jsonInput">[
+  {
+    "id": 1,
+    "name": "Item One",
+    "price": 19.99,
+    "inStock": true
+  },
+  {
+    "id": 2,
+    "name": "Item Two",
+    "price": 29.99,
+    "inStock": false
+  },
+  {
+    "id": 3,
+    "name": "Item Three",
+    "price": 9.99,
+    "inStock": true
+  },
+  {
+    "id": 4,
+    "name": "Item Four",
+    "price": 49.99,
+    "inStock": true
+  }
+]</textarea>
+
+        <button onclick="convertToToon()">Convert to TOON</button>
+    </div>
+
+</div>
+
+<h3>Output TOON Format</h3>
+<div id="toonOutput" class="output"></div>
+
+<script>
+function convertToToon() {
+    let input = document.getElementById("jsonInput").value;
+    let output = document.getElementById("toonOutput");
+
+    try {
+        let json = JSON.parse(input);
+
+        if (!Array.isArray(json)) {
+            output.textContent = "JSON must be an array!";
+            return;
+        }
+
+        if (json.length === 0) {
+            output.textContent = "No items found in JSON.";
+            return;
+        }
+
+        // Extract keys from first object
+        let keys = Object.keys(json[0]);
+
+        let header = `items[${json.length}]{${keys.join(",")}}:\n`;
+
+        let rows = json.map(obj =>
+            "  " + keys.map(k => obj[k]).join(",")
+        ).join("\n");
+
+        output.textContent = header + rows;
+
+    } catch (e) {
+        output.textContent = "Invalid JSON!";
+    }
+}
+</script>
+
+</body>
+</html>
